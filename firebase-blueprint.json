@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Information about the user's profile image and settings",
+      "type": "object",
+      "properties": {
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the profile image"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the last update"
+        }
+      },
+      "required": ["imageUrl", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "settings/profile": {
+      "schema": "Profile",
+      "description": "The current profile settings"
+    }
+  }
+}

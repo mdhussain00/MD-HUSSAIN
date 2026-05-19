@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Basic helper functions
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { 
+      // Hardcoded admin email for owner security
+      return isSignedIn() && (
+        request.auth.token.email == 'mdh336963@gmail.com' && request.auth.token.email_verified == true
+      ); 
+    }
+
+    // Validation for Profile
+    function isValidProfile(data) {
+      return data.keys().hasAll(['imageUrl', 'updatedAt']) && 
+             data.keys().size() == 2 &&
+             data.imageUrl is string && 
+             data.imageUrl.size() <= 2048 &&
+             data.updatedAt == request.time;
+    }
+
+    // Catch-all deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Settings collection
+    match /settings/profile {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProfile(incoming());
+      allow update: if isAdmin() && isValidProfile(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'updatedAt'])
+      );
+      allow delete: if false;
+    }
+  }
+}
